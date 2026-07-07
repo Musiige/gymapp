@@ -2,13 +2,16 @@
 
     <div style="margin-bottom:24px">
         <h2 style="color:#fff;font-size:22px;font-weight:800">Mark <span style="color:#FF6B00">Attendance</span></h2>
-        <p style="color:#777;font-size:13px;margin-top:4px">{{ now()->format('l, d M Y') }}</p>
+        <p style="color:#777;font-size:13px;margin-top:4px">
+            {{ $selectedDate === today()->toDateString() ? now()->format('l, d M Y') : \Carbon\Carbon::parse($selectedDate)->format('l, d M Y') }}
+        </p>
     </div>
 
     <div class="bfh-section-title">Record attendance</div>
     <div class="bfh-card" style="margin-bottom:20px">
         <form method="POST" action="{{ route('trainer.attendance.store') }}" id="attendance-form">
             @csrf
+            <input type="hidden" name="attendance_date" value="{{ $selectedDate }}">
             <div class="bfh-form-group" style="position:relative">
                 <label class="bfh-form-label">Client</label>
                 <input type="text" id="client-search-input"
@@ -44,11 +47,34 @@
         </form>
     </div>
 
-    <div class="bfh-section-title">Today's attendance ({{ $todayAttendance->count() }})</div>
+    {{-- Date picker --}}
+    <div style="margin-bottom:16px">
+        <form method="GET" action="{{ route('trainer.attendance') }}">
+            <label class="bfh-form-label" style="display:block;margin-bottom:6px">Browse by date</label>
+            <div style="position:relative">
+                <input type="date" name="date"
+                    value="{{ $selectedDate }}"
+                    max="{{ today()->toDateString() }}"
+                    class="bfh-input" style="padding-right:40px"
+                    onchange="this.form.submit()">
+                <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none">📅</span>
+            </div>
+        </form>
+    </div>
+
+    {{-- Attendance for selected date --}}
+    @php
+        $isToday = $selectedDate === today()->toDateString();
+        $dateLabel = $isToday
+            ? 'Today'
+            : \Carbon\Carbon::parse($selectedDate)->format('l, d M Y');
+    @endphp
+
+    <div class="bfh-section-title">{{ $dateLabel }}'s attendance ({{ $todayAttendance->count() }})</div>
 
     @if($todayAttendance->isEmpty())
         <div class="bfh-card" style="text-align:center;padding:24px">
-            <p style="color:#555;font-size:13px">No attendance recorded today yet.</p>
+            <p style="color:#555;font-size:13px">No attendance recorded for this day.</p>
         </div>
     @else
         @foreach($todayAttendance as $record)
@@ -74,6 +100,7 @@
                 <form method="POST" action="{{ route('trainer.attendance.update', $record->id) }}" style="display:flex;gap:6px;flex:1">
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="redirect_date" value="{{ $selectedDate }}">
                     <select name="session_slot" class="bfh-select" style="flex:1;padding:8px 10px;font-size:12px">
                         <option value="morning"  {{ $record->session_slot === 'morning'  ? 'selected' : '' }}>🌅 Morning</option>
                         <option value="midday"   {{ $record->session_slot === 'midday'   ? 'selected' : '' }}>☀️ Midday</option>
@@ -84,16 +111,17 @@
                     </button>
                 </form>
                 <form method="POST" action="{{ route('trainer.attendance.destroy', $record->id) }}"
-                    onsubmit="return confirm('Delete {{ $record->client->name }}\'s attendance for today?')">
+                    onsubmit="return confirm('Delete {{ $record->client->name }}\'s attendance for this day?')">
                     @csrf
                     @method('DELETE')
+                    <input type="hidden" name="redirect_date" value="{{ $selectedDate }}">
                     <button type="submit" class="bfh-btn sm" style="width:auto;padding:8px 14px;background:#3a1a1a;border:0.5px solid #ff4444;color:#ff4444;white-space:nowrap">
                         Delete
                     </button>
                 </form>
             </div>
         </div>
-    @endforeach
+        @endforeach
     @endif
 
     <script>

@@ -10,35 +10,45 @@ use Illuminate\Support\Facades\Auth;
 
 class AttendanceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $clients = User::where('role', 'client')->get();
 
+        $selectedDate = $request->get('date')
+            ? \Carbon\Carbon::parse($request->get('date'))->toDateString()
+            : today()->toDateString();
+
         $clientIds = User::where('role', 'client')->pluck('id');
         $todayAttendance = Attendance::whereIn('user_id', $clientIds)
-            ->whereDate('attended_at', today())
+            ->whereDate('attended_at', $selectedDate)
             ->with('client')
+            ->orderBy('attended_at')
             ->get();
 
-        return view('trainer.attendance', compact('clients', 'todayAttendance'));
+        return view('trainer.attendance', compact('clients', 'todayAttendance', 'selectedDate'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'client_id'    => ['required', 'exists:users,id'],
-            'session_slot' => ['required', 'in:morning,midday,evening'],
+       $request->validate([
+            'client_id'       => ['required', 'exists:users,id'],
+            'session_slot'    => ['required', 'in:morning,midday,evening'],
+            'attendance_date' => ['nullable', 'date', 'before_or_equal:today'],
         ]);
+
+        $attendanceDate = $request->attendance_date
+            ? \Carbon\Carbon::parse($request->attendance_date)
+            : now();
 
         // One check-in per day per client — regardless of slot or who marked it
         $already = Attendance::where('user_id', $request->client_id)
-            ->whereDate('attended_at', today())
+            ->whereDate('attended_at', $attendanceDate->toDateString())
             ->first();
 
         if ($already) {
             $msg = $already->marked_by === 'client'
-                ? 'This client already checked themselves in today.'
-                : 'Attendance already marked for this client today.';
+                ? 'This client already checked themselves in on this day.'
+                : 'Attendance already marked for this client on this day.';
             return back()->with('error', $msg);
         }
 
@@ -46,14 +56,16 @@ class AttendanceController extends Controller
             'user_id'      => $request->client_id,
             'trainer_id'   => Auth::id(),
             'session_slot' => $request->session_slot,
-            'attended_at'  => now(),
+            'attended_at'  => $attendanceDate,
             'marked_by'    => 'trainer',
         ]);
 
-        return back()->with('success', 'Attendance marked successfully.');
+        $date = $request->attendance_date ?? today()->toDateString();
+        return redirect()->route('trainer.attendance', ['date' => $date])
+            ->with('success', 'Attendance marked successfully.');
     }
 
-    public function update(Request $request, $id)
+   public function update(Request $request, $id)
     {
         $request->validate([
             'session_slot' => ['required', 'in:morning,midday,evening'],
@@ -62,14 +74,18 @@ class AttendanceController extends Controller
         $record = Attendance::findOrFail($id);
         $record->update(['session_slot' => $request->session_slot]);
 
-        return back()->with('success', 'Session updated successfully.');
+        $date = $request->redirect_date ?? today()->toDateString();
+        return redirect()->route('trainer.attendance', ['date' => $date])
+            ->with('success', 'Session updated successfully.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $record = Attendance::findOrFail($id);
         $record->delete();
 
-        return back()->with('success', 'Attendance record deleted.');
+        $date = $request->redirect_date ?? today()->toDateString();
+        return redirect()->route('trainer.attendance', ['date' => $date])
+            ->with('success', 'Attendance record deleted.');
     }
 }
