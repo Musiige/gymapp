@@ -36,8 +36,8 @@ class AttendanceController extends Controller
             'attendance_date' => ['nullable', 'date', 'before_or_equal:today'],
         ]);
 
-        $attendanceDate = $request->attendance_date
-            ? \Carbon\Carbon::parse($request->attendance_date)
+       $attendanceDate = $request->attendance_date
+            ? \Carbon\Carbon::parse($request->attendance_date)->setTimeFrom(now())
             : now();
 
         // One check-in per day per client — regardless of slot or who marked it
