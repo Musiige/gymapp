@@ -31,13 +31,13 @@
             <p style="color:#555;font-size:13px">No payments found for this period.</p>
         </div>
     @else
-        @foreach($payments as $payment)
-            <a href="{{ route('admin.clients.show', $payment->subscription->user->id) }}" style="text-decoration:none">
-                <div class="bfh-card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+       @foreach($payments as $payment)
+            <div class="bfh-card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+                <a href="{{ route('admin.clients.show', $payment->subscription->user->id) }}" style="text-decoration:none;display:flex;align-items:center;gap:12px;flex:1;min-width:0">
                     <div style="width:38px;height:38px;background:#2a2a2a;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#FF6B00;font-size:12px;font-weight:700;flex-shrink:0">
                         {{ strtoupper(substr($payment->subscription->user->name, 0, 2)) }}
                     </div>
-                    <div style="flex:1">
+                    <div style="flex:1;min-width:0">
                         <p style="color:#fff;font-size:13px;font-weight:500">{{ $payment->subscription->user->name }}</p>
                         <p style="color:#555;font-size:11px;margin-top:2px">{{ $payment->subscription->membership->name }}</p>
                         <p style="color:#444;font-size:11px;margin-top:2px">{{ \Carbon\Carbon::parse($payment->paid_at)->format('d M Y · h:i A') }}</p>
@@ -46,8 +46,16 @@
                         <p style="color:#4caf50;font-size:14px;font-weight:700">UGX {{ number_format($payment->amount_paid) }}</p>
                         <span class="bfh-badge {{ $payment->status }}" style="margin-top:4px">{{ $payment->status }}</span>
                     </div>
-                </div>
-            </a>
+                </a>
+                <form method="POST" action="{{ route('admin.payment.delete', $payment->subscription_id) }}"
+                    onsubmit="return confirm('Delete this payment record permanently? This cannot be undone.')"
+                    style="flex-shrink:0">
+                    @csrf
+                    <button type="submit" class="bfh-btn sm" style="width:auto;padding:8px 12px;background:#2a0a0a;border:0.5px solid #cc0000;color:#cc0000;white-space:nowrap">
+                        🗑
+                    </button>
+                </form>
+            </div>
         @endforeach
     @endif
 

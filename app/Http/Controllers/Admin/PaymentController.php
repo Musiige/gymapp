@@ -122,6 +122,44 @@ class PaymentController extends Controller
     return back()->with('success', 'Payment voided successfully.');
 }
 
+public function deletePayment($subscriptionId)
+{
+    $payment = Payment::where('subscription_id', $subscriptionId)->first();
+
+    if ($payment) {
+        $payment->delete();
+    }
+
+    return back()->with('success', 'Payment record deleted successfully.');
+}
+
+public function deleteSubscription($subscriptionId)
+{
+    $subscription = Subscription::findOrFail($subscriptionId);
+    $clientId = $subscription->user_id;
+
+    Payment::where('subscription_id', $subscriptionId)->delete();
+    $subscription->delete();
+
+    return redirect()->route('admin.clients.subscriptions', $clientId)
+        ->with('success', 'Subscription and its payment record deleted successfully.');
+}
+
+public function activateSubscription($subscriptionId)
+{
+    $subscription = Subscription::findOrFail($subscriptionId);
+
+    // Demote every other non-expired subscription for this client
+    Subscription::where('user_id', $subscription->user_id)
+        ->where('id', '!=', $subscriptionId)
+        ->whereNotIn('status', ['expired'])
+        ->update(['status' => 'changed', 'access_granted' => false]);
+
+    $subscription->update(['status' => 'active', 'access_granted' => true]);
+
+    return back()->with('success', 'Subscription activated. All other subscriptions for this client set to changed.');
+}
+
 public function editPayment(Request $request, $subscriptionId)
 {
     $request->validate([

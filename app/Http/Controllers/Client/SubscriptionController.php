@@ -14,7 +14,7 @@ class SubscriptionController extends Controller
 {
     public function index()
     {
-        $memberships = Membership::where('name', '!=', 'Corporate')->get();
+        $memberships = Membership::where('name', '!=', 'Corporate')->orderBy('duration_days')->orderBy('price')->get();
         $activeSubscription = Subscription::where('user_id', Auth::id())
             ->whereIn('status', ['active', 'pending'])
             ->with('membership')

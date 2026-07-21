@@ -120,7 +120,6 @@
                     @foreach($memberships as $membership)
                         <option value="{{ $membership->id }}">
                             {{ $membership->name }} — UGX {{ number_format($membership->price) }}
-                            ({{ $membership->duration_days }} day{{ $membership->duration_days == 1 ? '' : 's' }})
                         </option>
                     @endforeach
                 </select>

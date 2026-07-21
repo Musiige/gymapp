@@ -221,6 +221,11 @@ Route::post('/trainer/clients/{id}/assign-package', [App\Http\Controllers\Traine
     Route::post('/admin/subscription/{subscription}/expire', [App\Http\Controllers\Admin\PaymentController::class, 'expireSubscription'])
     ->name('admin.subscription.expire');
 
+    Route::post('/admin/subscription/{subscription}/delete', [App\Http\Controllers\Admin\PaymentController::class, 'deleteSubscription'])
+    ->name('admin.subscription.delete');
+
+    Route::post('/admin/subscription/{subscription}/activate', [App\Http\Controllers\Admin\PaymentController::class, 'activateSubscription'])
+    ->name('admin.subscription.activate');
 require __DIR__.'/auth.php';
 
 Route::get('/admin/clients', [App\Http\Controllers\Admin\ClientController::class, 'index'])
@@ -246,6 +251,9 @@ Route::get('/admin/clients/{id}', [App\Http\Controllers\Admin\ClientController::
 
     Route::post('/admin/payment/{subscription}/void', [App\Http\Controllers\Admin\PaymentController::class, 'voidPayment'])
     ->name('admin.payment.void');
+
+    Route::post('/admin/payment/{subscription}/delete', [App\Http\Controllers\Admin\PaymentController::class, 'deletePayment'])
+    ->name('admin.payment.delete');
 
 Route::post('/admin/payment/{subscription}/edit', [App\Http\Controllers\Admin\PaymentController::class, 'editPayment'])
     ->name('admin.payment.edit');

@@ -32,7 +32,6 @@
                     <div style="flex:1;min-width:0">
                         <p style="color:#fff;font-size:15px;font-weight:600">{{ $membership->name }}</p>
                         <p style="color:#777;font-size:12px;margin-top:4px">{{ $membership->description }}</p>
-                        <p style="color:#555;font-size:11px;margin-top:4px">{{ $membership->duration_days }} day(s)</p>
                     </div>
                     <div style="text-align:right;flex-shrink:0;margin-left:16px">
                         <p style="color:#FF6B00;font-size:18px;font-weight:700">UGX {{ number_format($membership->price) }}</p>

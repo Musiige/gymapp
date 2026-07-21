@@ -35,7 +35,7 @@ class ClientController extends Controller
             ->latest('attended_at')
             ->get();
 
-        $memberships = \App\Models\Membership::where('name', '!=', 'Corporate')->get();
+        $memberships = \App\Models\Membership::where('name', '!=', 'Corporate')->orderBy('duration_days')->orderBy('price')->get();
 
         return view('trainer.client-detail', compact('client', 'attendance', 'memberships'));
     }

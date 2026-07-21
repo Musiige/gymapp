@@ -64,7 +64,7 @@ class ClientController extends Controller
             return $sub->payment->amount_paid ?? 0;
         });
 
-        $memberships = \App\Models\Membership::where('name', '!=', 'Corporate')->get();
+        $memberships = \App\Models\Membership::where('name', '!=', 'Corporate')->orderBy('duration_days')->orderBy('price')->get();
 
         return view('admin.client-detail', compact(
             'client', 'attendance', 'changes', 'totalSessions', 'totalPaid', 'memberships'

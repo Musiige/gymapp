@@ -272,19 +272,6 @@
                     </div>
                 @endif
 
-                {{-- Expire subscription --}}
-                @if(in_array($sub->status, ['active', 'pending']))
-                    <div style="margin-top:8px;padding-top:10px;border-top:0.5px solid #222">
-                        <form method="POST" action="{{ route('admin.subscription.expire', $sub->id) }}"
-                            onsubmit="return confirm('Mark this subscription as expired? The client will lose gym access.')">
-                            @csrf
-                            <button type="submit" class="bfh-btn sm" style="width:auto;padding:8px 16px;background:#2a1a0a;border:0.5px solid #FF6B00;color:#FF6B00;white-space:nowrap">
-                                ⏹ Expire subscription
-                            </button>
-                        </form>
-                    </div>
-                @endif
-
             </div>
         @endforeach
     @endif
@@ -303,7 +290,6 @@
                     @foreach($memberships as $membership)
                         <option value="{{ $membership->id }}">
                             {{ $membership->name }} — UGX {{ number_format($membership->price) }}
-                            ({{ $membership->duration_days }} day{{ $membership->duration_days == 1 ? '' : 's' }})
                         </option>
                     @endforeach
                 </select>

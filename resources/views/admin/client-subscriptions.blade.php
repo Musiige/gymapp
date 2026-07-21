@@ -28,13 +28,37 @@
                         <p style="color:#4caf50;font-size:13px;font-weight:600;margin-top:2px">UGX {{ number_format($sub->payment->amount_paid ?? 0) }}</p>
                     </div>
                 </div>
-                <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid #222">
+                <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid #222;display:flex;justify-content:space-between;align-items:center;gap:10px">
                     <p style="color:#555;font-size:11px">
                         {{ \Carbon\Carbon::parse($sub->start_date)->format('d M Y') }} → {{ \Carbon\Carbon::parse($sub->end_date)->format('d M Y') }}
                     </p>
+                    <form method="POST" action="" id="sub-action-form-{{ $sub->id }}" onsubmit="return window.confirmSubAction(event, {{ $sub->id }})">
+                        @csrf
+                        <select class="bfh-select" style="font-size:11px;padding:6px 8px" onchange="window.handleSubAction(this, {{ $sub->id }})">
+                            <option value="">Action…</option>
+                            <option value="{{ route('admin.subscription.activate', $sub->id) }}" data-msg="Activate this subscription? All other subscriptions for this client will be marked as changed.">Activate</option>
+                            <option value="{{ route('admin.subscription.expire', $sub->id) }}" data-msg="Mark this subscription as expired? The client will lose gym access.">Expire</option>
+                            <option value="{{ route('admin.subscription.delete', $sub->id) }}" data-msg="Delete this subscription AND its payment record permanently? This cannot be undone.">Delete</option>
+                        </select>
+                    </form>
                 </div>
             </div>
         @endforeach
+
+        <script>
+            window.handleSubAction = function(select, subId) {
+                const form = document.getElementById('sub-action-form-' + subId);
+                const selectedOption = select.options[select.selectedIndex];
+                if (!select.value) return;
+                const msg = selectedOption.getAttribute('data-msg');
+                if (confirm(msg)) {
+                    form.action = select.value;
+                    form.submit();
+                } else {
+                    select.value = '';
+                }
+            };
+        </script>
     @endif
 
 </x-becky-layout>
