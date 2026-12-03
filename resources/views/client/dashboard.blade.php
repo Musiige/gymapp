@@ -1,5 +1,6 @@
 <x-becky-layout>
   @php
+  //deploy test 
     $subscription = \App\Models\Subscription::where('user_id', Auth::id())
         ->where(function ($q) {
             $q->where('status', 'active')
