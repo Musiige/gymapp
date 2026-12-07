@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             \App\Http\Middleware\PreventCaching::class,
+            \App\Http\Middleware\EnforceRoleAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
