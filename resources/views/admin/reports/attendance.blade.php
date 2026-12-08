@@ -6,7 +6,10 @@
             <h2 style="color:#fff;font-size:22px;font-weight:800;margin-top:8px">
                 Attendance <span style="color:#FF6B00">Report</span>
             </h2>
-            <a href="{{ route('admin.reports.corporate') }}" style="color:#FF6B00;font-size:11px;text-decoration:none;font-weight:600;margin-top:14px">Corporate report →</a>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:10px">
+                <a href="{{ route('admin.attendance.monthly') }}" style="color:#FF6B00;font-size:11px;text-decoration:none;font-weight:600">Monthly overview →</a>
+                <a href="{{ route('admin.reports.corporate') }}" style="color:#FF6B00;font-size:11px;text-decoration:none;font-weight:600">Corporate report →</a>
+            </div>
         </div>
         @if($filter === 'date')
             <p style="color:#777;font-size:13px;margin-top:4px">Showing {{ \Carbon\Carbon::parse($date)->format('d M Y') }}</p>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Trainer;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\User;
+use App\Services\AttendanceSummary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -87,5 +88,15 @@ class AttendanceController extends Controller
         $date = $request->redirect_date ?? today()->toDateString();
         return redirect()->route('trainer.attendance', ['date' => $date])
             ->with('success', 'Attendance record deleted.');
+    }
+
+    /** Monthly attendance overview: corporate vs non-corporate, per-client counts. */
+    public function monthly(Request $request)
+    {
+        abort_unless(in_array(Auth::user()->role, ['trainer', 'admin'], true), 403);
+
+        $d = AttendanceSummary::monthOverview($request->get('month'), $request->get('type', 'all'));
+
+        return view('attendance.monthly', ['d' => $d, 'prefix' => 'trainer']);
     }
 }

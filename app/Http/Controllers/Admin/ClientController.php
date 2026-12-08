@@ -82,20 +82,19 @@ class ClientController extends Controller
         return view('admin.client-subscriptions', compact('client', 'subscriptions'));
     }
 
-    public function attendance($id)
+    public function attendance(Request $request, $id)
     {
+        abort_unless(auth()->check() && auth()->user()->role === 'admin', 403);
+
         $client = User::where('role', 'client')->findOrFail($id);
 
-        $records = Attendance::where('user_id', $id)
-            ->with('trainer')
-            ->orderByDesc('attended_at')
-            ->get();
+        $p = \App\Services\AttendanceSummary::clientPeriod(
+            (int) $id,
+            $request->get('view'),
+            $request->get('date')
+        );
 
-        $grouped = $records->groupBy(function ($r) {
-            return \Carbon\Carbon::parse($r->attended_at)->format('d M Y');
-        });
-
-        return view('admin.client-attendance', compact('client', 'grouped'));
+        return view('attendance.client', ['client' => $client, 'p' => $p, 'prefix' => 'admin']);
     }
     public function changes($id)
     {

@@ -49,19 +49,19 @@ class ClientController extends Controller
 
         return view('trainer.client-subscriptions', compact('client', 'subscriptions'));
     }
-    public function attendance($id)
+    public function attendance(Request $request, $id)
     {
+        abort_unless(auth()->check() && in_array(auth()->user()->role, ['trainer', 'admin'], true), 403);
+
         $client = User::where('role', 'client')->findOrFail($id);
 
-        $records = \App\Models\Attendance::where('user_id', $id)
-            ->orderByDesc('attended_at')
-            ->get();
+        $p = \App\Services\AttendanceSummary::clientPeriod(
+            (int) $id,
+            $request->get('view'),
+            $request->get('date')
+        );
 
-        $grouped = $records->groupBy(function ($r) {
-            return \Carbon\Carbon::parse($r->attended_at)->format('d M Y');
-        });
-
-        return view('trainer.client-attendance', compact('client', 'grouped'));
+        return view('attendance.client', ['client' => $client, 'p' => $p, 'prefix' => 'trainer']);
     }
     public function assignPackage(\Illuminate\Http\Request $request, $id)
     {

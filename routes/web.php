@@ -158,6 +158,7 @@ Route::post('/trainer/subscription/{subscription}/toggle-access', [App\Http\Cont
     ->name('trainer.clients.subscriptions');
 
     Route::get('/trainer/clients/{id}/attendance', [App\Http\Controllers\Trainer\ClientController::class, 'attendance'])
+    ->middleware('auth')
     ->name('trainer.clients.attendance');
 
     Route::get('/trainer/workouts/{id}/view', [App\Http\Controllers\Trainer\WorkoutController::class, 'show'])
@@ -167,6 +168,7 @@ Route::post('/trainer/subscription/{subscription}/toggle-access', [App\Http\Cont
     ->name('admin.clients.subscriptions');
 
 Route::get('/admin/clients/{id}/attendance', [App\Http\Controllers\Admin\ClientController::class, 'attendance'])
+    ->middleware('auth')
     ->name('admin.clients.attendance');
 
     Route::get('/admin/clients/{id}/changes', [App\Http\Controllers\Admin\ClientController::class, 'changes'])
@@ -290,3 +292,16 @@ Route::post('/client/welcome/done', function () {
     \App\Models\User::where('id', Auth::id())->update(['onboarded' => true]);
     return redirect()->route('client.dashboard');
 })->name('client.welcome.done');
+
+// ---------------------------------------------------------------
+// Expenses (admin) + monthly attendance overview (admin & trainer)
+// Controllers also verify the role.
+// ---------------------------------------------------------------
+Route::middleware('auth')->group(function () {
+
+    Route::get('/admin/attendance/monthly', [App\Http\Controllers\Admin\AttendanceController::class, 'monthly'])
+        ->name('admin.attendance.monthly');
+
+    Route::get('/trainer/attendance/monthly', [App\Http\Controllers\Trainer\AttendanceController::class, 'monthly'])
+        ->name('trainer.attendance.monthly');
+});
