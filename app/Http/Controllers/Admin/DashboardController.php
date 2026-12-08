@@ -23,6 +23,8 @@ class DashboardController extends Controller
         $weeklyRevenue = Payment::where('status', '!=', 'unpaid')->whereBetween('paid_at', [now()->startOfWeek(), now()->endOfWeek()])->sum('amount_paid');
         $monthlyRevenue = Payment::where('status', '!=', 'unpaid')->whereMonth('paid_at', now()->month)->whereYear('paid_at', now()->year)->sum('amount_paid');
 
+        $monthlyExpenses = \App\Models\Expense::monthTotal(now()->startOfMonth(), now()->endOfMonth());
+
         // Payment status
         $paymentSummary = Payment::select('status', DB::raw('count(*) as total'))
             ->groupBy('status')->get()->keyBy('status');
@@ -62,7 +64,7 @@ class DashboardController extends Controller
             'totalClients', 'totalTrainers',
             'totalRevenue', 'todayRevenue', 'weeklyRevenue', 'monthlyRevenue',
             'paymentSummary', 'attendanceBySlot', 'attendanceFilter',
-            'weeklyAttendance', 'monthlyAttendance',
+            'weeklyAttendance', 'monthlyAttendance', 'monthlyExpenses',
             'subscriptions', 'expiringSoon',
         ));
     }

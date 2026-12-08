@@ -298,6 +298,14 @@ Route::post('/client/welcome/done', function () {
 // Controllers also verify the role.
 // ---------------------------------------------------------------
 Route::middleware('auth')->group(function () {
+    Route::get('/admin/expenses', [App\Http\Controllers\Admin\ExpenseController::class, 'index'])
+        ->name('admin.expenses');
+    Route::post('/admin/expenses', [App\Http\Controllers\Admin\ExpenseController::class, 'store'])
+        ->name('admin.expenses.store');
+    Route::put('/admin/expenses/{id}', [App\Http\Controllers\Admin\ExpenseController::class, 'update'])
+        ->name('admin.expenses.update');
+    Route::delete('/admin/expenses/{id}', [App\Http\Controllers\Admin\ExpenseController::class, 'destroy'])
+        ->name('admin.expenses.destroy');
 
     Route::get('/admin/attendance/monthly', [App\Http\Controllers\Admin\AttendanceController::class, 'monthly'])
         ->name('admin.attendance.monthly');
