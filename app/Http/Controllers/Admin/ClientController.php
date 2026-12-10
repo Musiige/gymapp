@@ -49,9 +49,12 @@ class ClientController extends Controller
             ])
             ->findOrFail($id);
 
+        $totalSessions = Attendance::where('user_id', $id)->count();
+
         $attendance = Attendance::where('user_id', $id)
             ->with('trainer')
             ->latest('attended_at')
+            ->limit(5)
             ->get();
 
         $changes = SubscriptionChange::where('user_id', $id)
@@ -59,7 +62,7 @@ class ClientController extends Controller
             ->latest('changed_at')
             ->get();
 
-        $totalSessions = $attendance->count();
+
         $totalPaid = $client->subscriptions->sum(function ($sub) {
             return $sub->payment->amount_paid ?? 0;
         });

@@ -13,7 +13,7 @@
     <div class="bfh-stat-grid">
         <div class="bfh-stat">
             <div class="bfh-stat-label">Sessions</div>
-            <div class="bfh-stat-value">{{ $attendance->count() }}</div>
+           <div class="bfh-stat-value">{{ $totalSessions }}</div>
             <div class="bfh-stat-sub">All time</div>
         </div>
         <div class="bfh-stat">
@@ -161,8 +161,8 @@
 
    {{-- Attendance history (recent 5) --}}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div class="bfh-section-title" style="margin-bottom:0">Recent attendance ({{ $attendance->count() }} total)</div>
-        @if($attendance->count() > 5)
+        <div class="bfh-section-title" style="margin-bottom:0">Recent attendance ({{ $totalSessions }} total)</div>
+        @if($totalSessions > 5)
             <a href="{{ route('trainer.clients.attendance', $client->id) }}" style="color:#FF6B00;font-size:11px;text-decoration:none;font-weight:600">View all →</a>
         @endif
     </div>
@@ -171,7 +171,7 @@
             <p style="color:#555;font-size:13px">No attendance recorded yet.</p>
         </div>
     @else
-        @foreach($attendance->take(5) as $record)
+        @foreach($attendance as $record)
             <div class="bfh-card" style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
                 <div style="width:36px;height:36px;background:#2a2a2a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">
                     {{ $record->session_slot === 'morning' ? '🌅' : ($record->session_slot === 'midday' ? '☀️' : '🌙') }}

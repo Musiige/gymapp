@@ -31,13 +31,16 @@ class ClientController extends Controller
                 'workoutAssignments.workout.trainer',
             ])
             ->findOrFail($id);
+        $totalSessions = \App\Models\Attendance::where('user_id', $id)->count();
+
         $attendance = \App\Models\Attendance::where('user_id', $id)
             ->latest('attended_at')
+            ->limit(5)
             ->get();
 
         $memberships = \App\Models\Membership::where('name', '!=', 'Corporate')->orderBy('duration_days')->orderBy('price')->get();
 
-        return view('trainer.client-detail', compact('client', 'attendance', 'memberships'));
+           return view('trainer.client-detail', compact('client', 'attendance', 'memberships', 'totalSessions'));
     }
     public function subscriptions($id)
     {
