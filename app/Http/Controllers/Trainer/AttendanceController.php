@@ -66,7 +66,7 @@ class AttendanceController extends Controller
             ->with('success', 'Attendance marked successfully.');
     }
 
-   public function update(Request $request, $id)
+      public function update(Request $request, $id)
     {
         $request->validate([
             'session_slot' => ['required', 'in:morning,midday,evening'],
@@ -75,9 +75,7 @@ class AttendanceController extends Controller
         $record = Attendance::findOrFail($id);
         $record->update(['session_slot' => $request->session_slot]);
 
-        $date = $request->redirect_date ?? today()->toDateString();
-        return redirect()->route('trainer.attendance', ['date' => $date])
-            ->with('success', 'Session updated successfully.');
+        return $this->backTo($request)->with('success', 'Session updated successfully.');
     }
 
     public function destroy(Request $request, $id)
@@ -85,18 +83,21 @@ class AttendanceController extends Controller
         $record = Attendance::findOrFail($id);
         $record->delete();
 
-        $date = $request->redirect_date ?? today()->toDateString();
-        return redirect()->route('trainer.attendance', ['date' => $date])
-            ->with('success', 'Attendance record deleted.');
+        return $this->backTo($request)->with('success', 'Attendance record deleted.');
     }
 
-    /** Monthly attendance overview: corporate vs non-corporate, per-client counts. */
-    public function monthly(Request $request)
+    /** Go back to the page the trainer came from; default to Mark Attendance. */
+    private function backTo(Request $request)
     {
-        abort_unless(in_array(Auth::user()->role, ['trainer', 'admin'], true), 403);
+        $to = (string) $request->input('return_to', '');
 
-        $d = AttendanceSummary::monthOverview($request->get('month'), $request->get('type', 'all'));
+        // Only trainer pages on this site, so it can't be used to redirect elsewhere
+        if (str_starts_with($to, '/trainer/')) {
+            return redirect($to);
+        }
 
-        return view('attendance.monthly', ['d' => $d, 'prefix' => 'trainer']);
+        return redirect()->route('trainer.attendance', [
+            'date' => $request->input('redirect_date', today()->toDateString()),
+        ]);
     }
 }

@@ -23,6 +23,7 @@
             <form method="POST" action="{{ route('trainer.attendance.update', $record->id) }}" style="display:flex;gap:6px;flex:1">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
                 <select name="session_slot" class="bfh-select" style="flex:1;padding:8px 10px;font-size:12px">
                     <option value="morning" {{ $record->session_slot === 'morning' ? 'selected' : '' }}>🌅 Morning</option>
                     <option value="midday"  {{ $record->session_slot === 'midday'  ? 'selected' : '' }}>☀️ Midday</option>
@@ -34,6 +35,7 @@
                   onsubmit="return confirm('Delete this attendance record?')">
                 @csrf
                 @method('DELETE')
+                <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
                 <button type="submit" class="bfh-btn sm" style="width:auto;padding:8px 14px;background:#3a1a1a;border:0.5px solid #ff4444;color:#ff4444;white-space:nowrap">Delete</button>
             </form>
         </div>
