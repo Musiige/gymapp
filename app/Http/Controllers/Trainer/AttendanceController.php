@@ -100,4 +100,14 @@ class AttendanceController extends Controller
             'date' => $request->input('redirect_date', today()->toDateString()),
         ]);
     }
+
+        /** Monthly attendance overview: corporate vs non-corporate, per-client counts. */
+    public function monthly(Request $request)
+    {
+        abort_unless(in_array(Auth::user()->role, ['trainer', 'admin'], true), 403);
+
+        $d = AttendanceSummary::monthOverview($request->get('month'), $request->get('type', 'all'));
+
+        return view('attendance.monthly', ['d' => $d, 'prefix' => 'trainer']);
+    }
 }
